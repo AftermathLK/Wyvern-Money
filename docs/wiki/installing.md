@@ -34,8 +34,8 @@ You don't need a domain name, a cloud account or an open port on your router.
 | Linux, or a NAS with Docker Compose | [Docker Compose](#docker-compose-step-by-step), below |
 | Windows or a Mac | The same, with Docker Desktop. Good for a look around; for every day the computer has to stay on. On Windows, type every command below in **Git Bash** (it comes with [Git](https://git-scm.com/)), not in PowerShell, which reads some of them differently and would skip the safety copy before an update |
 
-> Wyvern Money is run every day on Unraid. The Compose file starts the same two containers, but has had less use: if a step below
-> isn't right on your machine, please [say so](../../CONTRIBUTING.md).
+> Wyvern Money is run every day on Unraid. The Compose steps below (installing, updating, going back) are tried from scratch on a clean Linux
+> machine with every change to the code. If one isn't right on yours, please [say so](../../CONTRIBUTING.md).
 
 There's no ready-made image to download: the image is built on your machine from the code you can read.
 

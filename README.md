@@ -7,6 +7,8 @@ Bank accounts, budget, bills, investments, plans and taxes in one place, shared 
 
 <p align="center"><a href="docs/wiki/installing.md">Install</a> · <a href="docs/wiki/README.md">Guides</a> · <a href="docs/wiki/security.md">Security</a> · <a href="docs/wiki/privacy-model.md">Privacy</a> · <a href="#see-it">See it</a></p>
 
+<p align="center"><a href="https://github.com/AftermathLK/Wyvern-Money/actions/workflows/checks.yml"><img src="https://github.com/AftermathLK/Wyvern-Money/actions/workflows/checks.yml/badge.svg?branch=main" alt="Whether the newest version passes its checks"></a></p>
+
 <p align="center"><a href="docs/images/hero.webp"><img src="docs/images/hero.webp" alt="Wyvern Money's Overview on a computer and a phone: net worth over six months, and what is safe to spend"></a></p>
 
 It runs on your own machine as two containers (the app and PostgreSQL), works in any browser, and installs on phones as an app.
@@ -108,9 +110,10 @@ isn't encrypted: [Security](docs/wiki/security.md).
 # On Windows, type these in Git Bash (it comes with Git), not PowerShell.
 git clone https://github.com/AftermathLK/Wyvern-Money.git wyvern-money && cd wyvern-money
 cp .env.example .env
-openssl rand -base64 32     # prints a key for APP_ENCRYPTION_KEY (keep a copy in your password manager)
-openssl rand -hex 24        # prints a password for POSTGRES_PASSWORD
-# Now open .env, put both in, and set APP_URL to the address you will open, e.g. http://192.168.1.10:3000
+openssl rand -base64 32   # for APP_ENCRYPTION_KEY; save it in your password manager too
+openssl rand -hex 24      # for POSTGRES_PASSWORD
+# Now open .env: put both in, and set APP_URL to the address you will open,
+# such as http://192.168.1.10:3000
 docker compose up -d --build
 ```
 
@@ -177,6 +180,8 @@ npm run lint
 npm test                    # unit tests beside their modules, no database needed
 npm run build
 ```
+
+GitHub runs these on every change, with the database tests and a Docker Compose installation from scratch.
 
 After a schema change, `npm run db:generate` writes a new migration in `drizzle/` (never edit an applied one),
 and `npm run dev` needs a restart.
