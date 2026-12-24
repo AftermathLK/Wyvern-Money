@@ -59,7 +59,7 @@ Open **Recurring** (`/recurring`).
 
 ## Subscriptions
 
-![The subscription audit: price rises, doubles and renewals](../images/subscriptions.webp)
+![The subscription audit: price rises, duplicates and renewals](../images/subscriptions.webp)
 
 Open **Recurring → Subscriptions** (`/recurring/subscriptions`). It lists your subscriptions with what each costs
 a year and how its price changed, and points out the ones worth a second look.

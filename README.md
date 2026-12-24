@@ -5,7 +5,7 @@
 <p align="center"><b>Your household's money, on your own server.</b><br>
 Bank accounts, budget, bills, investments, plans and taxes in one place, shared where you want and private where you don't.</p>
 
-<p align="center"><a href="docs/wiki/installing.md">Install</a> · <a href="docs/wiki/README.md">Guides</a> · <a href="docs/wiki/security.md">Security</a> · <a href="docs/wiki/privacy-model.md">Privacy</a> · <a href="docs/images/tour.mp4">One-minute tour</a></p>
+<p align="center"><a href="docs/wiki/installing.md">Install</a> · <a href="docs/wiki/README.md">Guides</a> · <a href="docs/wiki/security.md">Security</a> · <a href="docs/wiki/privacy-model.md">Privacy</a> · <a href="#see-it">See it</a></p>
 
 <p align="center"><a href="docs/images/hero.webp"><img src="docs/images/hero.webp" alt="Wyvern Money's Overview on a computer and a phone: net worth over six months, and what is safe to spend"></a></p>
 
@@ -22,8 +22,8 @@ It runs on your own machine as two containers (the app and PostgreSQL), works in
 
 ## See it
 
-<p align="center"><a href="docs/images/tour.mp4"><img src="docs/images/tour-preview.webp" width="820" alt="A short tour through Overview, accounts, quick review, budget, forecast, reports, investments and retirement"></a><br>
-<a href="docs/images/tour.mp4">The tour as a video</a> (one minute, no sound)</p>
+<p align="center"><a href="docs/images/tour-preview.webp"><img src="docs/images/tour-preview.webp" width="820" alt="A short tour through Overview, accounts, quick review, budget, forecast, reports, investments and retirement"></a><br>
+<a href="docs/images/tour.mp4?raw=true">Download the longer tour</a> (a one-minute video, 8 MB, no sound)</p>
 
 <table>
 <tr>
@@ -36,11 +36,11 @@ It runs on your own machine as two containers (the app and PostgreSQL), works in
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="docs/images/money-flow.webp"><img src="docs/images/money-flow.webp" alt="A flow chart from income to bills, everyday spending and what was left over"></a><br><b>Reports</b><br>Flow, categories, year over year, merchants, fees, and reports of your own.</td>
-<td width="50%" valign="top"><a href="docs/images/subscriptions.webp"><img src="docs/images/subscriptions.webp" alt="Subscriptions with price rises, duplicates and renewals marked"></a><br><b>Subscriptions</b><br>Price rises, doubles, and yearly renewals before they happen.</td>
+<td width="50%" valign="top"><a href="docs/images/subscriptions.webp"><img src="docs/images/subscriptions.webp" alt="Subscriptions with price rises, duplicates and renewals marked"></a><br><b>Subscriptions</b><br>Price rises, duplicates, and yearly renewals before they happen.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="docs/images/investments.webp"><img src="docs/images/investments.webp" alt="Portfolio value against the same money in an S&amp;P 500 fund"></a><br><b>Investments</b><br>Growth apart from what you put in, beside the same money in an index fund.</td>
-<td width="50%" valign="top"><a href="docs/images/retirement.webp"><img src="docs/images/retirement.webp" alt="Savings by age until 95 with the assumptions beside it"></a><br><b>Retirement</b><br>Your own assumptions, tried over 5,000 made-up markets.</td>
+<td width="50%" valign="top"><a href="docs/images/retirement.webp"><img src="docs/images/retirement.webp" alt="Savings by age until 95 with the assumptions beside it"></a><br><b>Retirement</b><br>Your own assumptions, run through 5,000 simulated markets.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="docs/images/debt.webp"><img src="docs/images/debt.webp" alt="A payoff plan comparing avalanche, snowball and minimum payments"></a><br><b>Debt payoff</b><br>Avalanche, snowball, and what an extra payment does.</td>
@@ -66,12 +66,16 @@ Everything shown is the made-up demo household that comes with the app.
   only suggests; a person approves.
 - **Budget and bills.** Monthly budget with rollover and a year view (with CSVs), recurring bills and income, a
   subscription audit (price rises, renewals, duplicates), and a cash-flow forecast with low-balance warnings.
-- **Investments.** Holdings, quotes, tax lots, and performance (contributions vs growth, Modified Dietz).
-  Home values from RentCast with the household's own key.
-- **Reports and planning.** Cash flow, categories, year over year, merchants (with CSV export), a flow chart and
-  spending map, custom reports you can save, and watchlists on Overview; debt payoff
-  (avalanche and snowball), goals and sinking funds, bonuses put toward them; a tax year summary, paystubs (with an optional
-  Paperless-ngx link), your pay history, and when you'll reach the 401(k) and HSA limits.
+- **Investments.** Holdings, quotes, tax lots, dividends, fund costs, and performance (contributions vs growth,
+  Modified Dietz). Home values from RentCast with the household's own key.
+- **Collections**, if you keep any. Trading cards, coins and bullion count in net worth like any other account, with
+  market prices, price alerts and what you sold in a tax year.
+- **Reports.** Cash flow, categories, year over year, merchants and fees (with CSV export), a flow chart and spending
+  map, custom reports you can save, and watchlists on Overview.
+- **Goals and debt.** Debt payoff (avalanche and snowball), savings goals and sinking funds, bonuses put toward them,
+  and a retirement projection.
+- **Taxes and pay.** A tax year summary, paystubs (with an optional Paperless-ngx link), your pay history, and when
+  you'll reach the 401(k) and HSA limits.
 - **Household.** One owner, admins and members, invite links, two-factor sign-in, optional reverse-proxy
   sign-in. Notifications in the app and as Web Push.
 - **Backups.** Encrypted household backups (download, or nightly to a server folder) that restore on any
@@ -81,7 +85,7 @@ Everything shown is the made-up demo household that comes with the app.
 
 Every account is **personal** (only its owner sees it) or **shared** (members see it as editor or viewer).
 Roles govern household administration only: **no role grants access to another person's personal accounts**,
-not even the owner's. Another member's personal accounts are never listed, counted or named; the app says
+not even that of household owner. Another member's personal accounts are never listed, counted or named; the app says
 "Unknown" rather than confirming they exist. The one deliberate exception is the household backup, which
 holds everyone's data and is protected by the owner's passphrase. Details: [Privacy model](docs/wiki/privacy-model.md).
 
@@ -90,9 +94,9 @@ Nothing leaves the server except for what you set up yourself:
 - syncs with the bank connections, alert mailboxes and Paperless server you link;
 - ticker symbols to Yahoo Finance, once an account holds investments, and the names of a 401(k)'s funds while you import its statements;
 - a property address to RentCast, for home estimates with your own key;
-- a trading card's name, number or catalog id to TCGdex or Scryfall, and a graded card's cert number to PSA with your own key;
+- for a card collection: a card's name, number or catalog id to TCGdex or Scryfall, and a graded card's cert number to PSA with your own key;
 - push messages to your own devices, through their browsers' push services;
-- if you connect an AI: the bank's wording without its longer numbers, directions, amounts and category names for its suggestions; account types too when it reviews
+- if you connect an AI: transaction descriptions (numbers of four or more digits are blanked out, names the bank wrote stay), directions, amounts and category names for its suggestions; account types too when it reviews
   transfers between shared accounts; and a card's photo when you turn that on and ask.
 
 [What each one sends, and what never leaves](docs/wiki/privacy-model.md#what-leaves-the-server). How sign-in, saved keys and backups are protected, and what
@@ -104,17 +108,16 @@ isn't encrypted: [Security](docs/wiki/security.md).
 # On Windows, type these in Git Bash (it comes with Git), not PowerShell.
 git clone https://github.com/AftermathLK/Wyvern-Money.git wyvern-money && cd wyvern-money
 cp .env.example .env
-# In .env, set:
-#   APP_ENCRYPTION_KEY   openssl rand -base64 32   (also keep a copy in your password manager)
-#   POSTGRES_PASSWORD    openssl rand -hex 24
-#   APP_URL              the address you will open, e.g. http://192.168.1.10:3000
+openssl rand -base64 32     # prints a key for APP_ENCRYPTION_KEY (keep a copy in your password manager)
+openssl rand -hex 24        # prints a password for POSTGRES_PASSWORD
+# Now open .env, put both in, and set APP_URL to the address you will open, e.g. http://192.168.1.10:3000
 docker compose up -d --build
 ```
 
 Open `APP_URL` and create the household. **Do this before anyone else can reach the address:** whoever opens it first becomes the owner.
 To look around with the demo household first, set `SEED_DEMO_ON_EMPTY=true` before the first start.
 
-| | |
+| Guide | What's in it |
 | --- | --- |
 | **[Installing](docs/wiki/installing.md)** | The whole way, step by step: what you need, HTTPS with Tailscale or a proxy, linking banks, backups, updating, going back, moving to another machine |
 | **[Unraid](deploy/unraid/README.md)** | The built-in Docker tab (templates, no plugin), or Compose Manager Plus |
@@ -148,7 +151,8 @@ An empty variable counts as unset, so a blank field in an Unraid template falls 
 | [docs/wiki/installing.md](docs/wiki/installing.md) | Installing with Docker Compose, HTTPS, updating, moving |
 | [deploy/unraid/README.md](deploy/unraid/README.md) | Installing on Unraid |
 | [docs/deployment-checklist.md](docs/deployment-checklist.md) | Going live, updating, rolling back, routine checks |
-| [CLAUDE.md](CLAUDE.md) | Engineering rules, architecture and where things live |
+| [How it's built](#how-its-built) | The architecture in short, below |
+| [CLAUDE.md](CLAUDE.md) | The full engineering notes, for people changing the code and for AI coding tools |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting bugs and sending changes |
 | [docs/wiki/security.md](docs/wiki/security.md) | How it protects what's in it, what it doesn't, and your part |
 | [SECURITY.md](SECURITY.md) | Reporting a security problem privately |
