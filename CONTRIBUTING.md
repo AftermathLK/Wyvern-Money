@@ -20,5 +20,7 @@ see [SECURITY.md](SECURITY.md).
    checklist for new features.
 3. Add a test beside the logic you change. Test data is always made up.
 4. `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` pass, and the pages you touched open without console errors.
+   GitHub runs these on every change too, with the database tests and an installation with Docker Compose from scratch
+   ([checks.yml](.github/workflows/checks.yml)).
 
 By sending a change you agree that it is shared under the project's license, the [AGPL-3.0](LICENSE).

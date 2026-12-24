@@ -1,0 +1,153 @@
+# What every change has to pass. "Install" follows docs/wiki/installing.md on a clean machine, step by step: change both together.
+# Only GitHub's own actions are used, each pinned to one commit. Nothing here needs a secret, and all data is made up.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Types, lint, unit tests, build
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Every change to the schema has its migration
+        run: |
+          npm run db:generate
+          test -z "$(git status --porcelain drizzle)"
+      - run: npm run build
+
+  database:
+    name: Database tests (${{ matrix.part }})
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [hardening, actions, charges]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: scratch
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/scratch
+      DM_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/scratch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: A key for this run only
+        run: echo "APP_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: npm run db:migrate
+      - name: The demo household, which these rules are tried on
+        if: matrix.part == 'hardening'
+        run: npm run db:seed
+      - run: npx tsx --test src/lib/db/${{ matrix.part }}.db.test.ts
+      - name: The demo household's books add up
+        if: matrix.part == 'hardening'
+        run: |
+          npm run books:check
+          npm run ledger:check
+
+  install:
+    name: Install with Docker Compose, as the guide says
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: It won't start before its two secrets are filled in
+        run: |
+          cp .env.example .env
+          chmod 600 .env
+          if docker compose config -q; then echo "Compose accepted an empty password or key"; exit 1; fi
+
+      - name: Make the secrets and fill in .env
+        run: |
+          key=$(openssl rand -base64 32)
+          password=$(openssl rand -hex 24)
+          sed -i "s|^APP_ENCRYPTION_KEY=.*|APP_ENCRYPTION_KEY=$key|; s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$password|" .env
+
+      - name: Build and start
+        run: docker compose up -d --build
+
+      - name: Healthy within two minutes
+        run: timeout 120 sh -c 'until curl -fs http://127.0.0.1:3000/api/health; do sleep 2; done'
+
+      - name: A new installation opens the setup page
+        run: |
+          at=$(curl -sL -o page.html -w '%{url_effective}' http://127.0.0.1:3000/)
+          echo "$at"
+          case "$at" in */setup) ;; *) exit 1 ;; esac
+          grep -q 'Create household' page.html
+          if docker compose logs app | grep -iE 'error|fail'; then exit 1; fi
+
+      - name: The demo household, and its books
+        run: |
+          docker compose exec -T app node dist/scripts/seed.mjs
+          docker compose exec -T app node dist/scripts/books-check.mjs
+          docker compose exec -T app node dist/scripts/ledger-integrity.mjs
+
+      - name: Updating keeps the data
+        run: |
+          count() { docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*), sum(amount_cents) from transactions"'; }
+          count > ../before.txt
+          (umask 077; docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > ../wyvern-before-update.dump)
+          docker compose up -d --build --force-recreate
+          timeout 120 sh -c 'until curl -fs http://127.0.0.1:3000/api/health; do sleep 2; done'
+          count | diff ../before.txt -
+
+      - name: Going back puts the copy back
+        run: |
+          count() { docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*), sum(amount_cents) from transactions"'; }
+          docker compose stop app
+          docker compose exec -T db sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+          docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner' < ../wyvern-before-update.dump
+          docker compose up -d
+          timeout 120 sh -c 'until curl -fs http://127.0.0.1:3000/api/health; do sleep 2; done'
+          count | diff ../before.txt -
+          docker compose exec -T app node dist/scripts/books-check.mjs
+
+      - name: Removing it leaves nothing running
+        run: |
+          docker compose down -v
+          test -z "$(docker compose ps -aq)"
+
+      - name: What the containers said
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 200

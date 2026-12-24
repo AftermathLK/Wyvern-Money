@@ -63,6 +63,9 @@
     "zxing-wasm": "^3.1.9"
   },
   "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    },
     "snaptrade-typescript-sdk": {
       "axios": "^1.22.0"
     }

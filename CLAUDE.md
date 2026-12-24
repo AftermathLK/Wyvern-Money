@@ -1494,6 +1494,9 @@ deploy/unraid/         Unraid: Docker-tab templates (templates/*.xml) + build-im
 deploy/tree-hash.sh    fingerprint of the files the image is built from (names + contents; GNU tools)
 src/lib/books/         check.ts: the books check (read-only; scripts/books-check.ts prints it); ledger-integrity.ts:
                        plain-SQL ledger rules per household (read-only; scripts/check-ledger-integrity.ts prints it)
+.github/workflows/checks.yml   what GitHub runs on every push and pull request: types, lint, unit tests, build, the three database suites, the
+                       demo's books, and docs/wiki/installing.md followed step by step with Docker Compose (GitHub's own actions only, pinned
+                       by commit, no secrets, read-only; skipped on any other server)
 docs/                  wiki/ (installing, using and running the app; how it is protected) + deployment-checklist.md + images/ (pictures and a tour of the
                        demo household, never of real data; no metadata)
 LICENSE, SECURITY.md, CONTRIBUTING.md   AGPL-3.0; reporting a security problem; bug reports and changes
@@ -1552,6 +1555,8 @@ Check every new feature against this list before calling it done (details in §2
   New pure logic (money, parsing, finance math) gets a `*.test.ts` beside it; keep fixtures synthetic,
   never real statements or account data.
 - Keep the stack to two containers (`app`, `db`). Background work = `node-cron` in-process.
+- A step changed in `docs/wiki/installing.md` (installing, updating, going back) changes in the `install` job of `.github/workflows/checks.yml` too: the job
+  is what tries the Compose route.
 - The Dockerfile must build with the classic builder too (Unraid often lacks buildx): no
   `RUN --mount`, no `# syntax=` directive. Keep `deploy/unraid/docker-compose.yml` and
   `deploy/unraid/templates/*.xml` in step with the root `docker-compose.yml` when services, env vars or
