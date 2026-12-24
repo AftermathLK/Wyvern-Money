@@ -1,0 +1,76 @@
+# Wyvern Money — Unraid stack for Compose Manager Plus (or `docker compose` in the Unraid terminal).
+# Same two containers as the root docker-compose.yml, adapted for Unraid:
+#   * PostgreSQL data is a bind mount under appdata. A named volume would live inside docker.img /
+#     the Docker directory and be lost if that is ever deleted and recreated.
+#   * The app image is built from the repository's code on this server
+#     (WYVERN_SRC). Secrets live only in this stack's .env (on the flash drive), never in the repository.
+#   * Unraid Docker-tab WebUI link.
+# Paste this file into the stack's compose editor and deploy/unraid/.env.example into its Env tab.
+name: wyvern-money
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: wyvern-money-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wyvern}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the stack .env}
+      POSTGRES_DB: ${POSTGRES_DB:-wyvern_money}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ${WYVERN_APPDATA:-/mnt/user/appdata/wyvern-money}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    # Not published to the host on purpose.
+
+  app:
+    build:
+      context: ${WYVERN_SRC:?Set WYVERN_SRC to the folder with the code on this server}
+    image: wyvern-money:local
+    container_name: wyvern-money
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-wyvern}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-wyvern_money}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?Set APP_ENCRYPTION_KEY in the stack .env (openssl rand -base64 32)}
+      APP_URL: ${APP_URL:?Set APP_URL to the address you open, e.g. http://192.168.1.10:3000}
+      TZ: ${TZ:-UTC}
+    volumes:
+      # Nightly household backups (Settings > Data & backup). The folder must be writable by uid 1001:
+      #   mkdir -p /mnt/user/backups/wyvern-money && chown 1001:100 /mnt/user/backups/wyvern-money
+      - ${WYVERN_BACKUPS:-/mnt/user/backups/wyvern-money}:/backups
+      # Photos and PDFs attached to transactions. Household backups list them but don't carry the files.
+      #   mkdir -p /mnt/user/appdata/wyvern-money/receipts && chown 1001:100 /mnt/user/appdata/wyvern-money/receipts
+      - ${WYVERN_APPDATA:-/mnt/user/appdata/wyvern-money}/receipts:/receipts
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:3000]/"
+      # Optional Docker-tab icon (served by the app itself once it is running):
+      # net.unraid.docker.icon: "http://<unraid-ip>:3000/icons/icon-512.png"
+    # Behind a reverse proxy that runs in Docker too? Join its Docker network as well
+    # (keep `default` so the app can still reach the database), then uncomment the block at the end.
+    # networks:
+    #   - default
+    #   - proxynet
+
+# networks:
+#   proxynet:
+#     external: true

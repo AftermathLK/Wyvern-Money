@@ -1,0 +1,1 @@
+ALTER TABLE "holdings" ADD COLUMN "expense_ratio_ppm" integer;

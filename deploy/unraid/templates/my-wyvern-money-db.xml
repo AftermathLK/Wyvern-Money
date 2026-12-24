@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>wyvern-money-db</Name>
+  <Repository>postgres:16-alpine</Repository>
+  <Registry>https://hub.docker.com/_/postgres</Registry>
+  <Network>wyvern-money</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project>https://www.postgresql.org/</Project>
+  <Overview>PostgreSQL 16 database for Wyvern Money. It is not published to the LAN: the app reaches it as wyvern-money-db over the wyvern-money Docker network. Start this container before wyvern-money.</Overview>
+  <Category>Productivity: Tools:</Category>
+  <WebUI/>
+  <TemplateURL/>
+  <Icon>https://raw.githubusercontent.com/docker-library/docs/master/postgres/logo.png</Icon>
+  <ExtraParams>--health-cmd='pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' --health-interval=10s --health-timeout=5s --health-retries=10</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Create the network first (Unraid terminal): docker network create wyvern-money. In Settings, Docker, set "Preserve user defined networks" to Yes so it survives reboots.</Requires>
+  <Config Name="Database data" Target="/var/lib/postgresql/data" Default="/mnt/user/appdata/wyvern-money/postgres" Mode="rw" Description="Keep this on a pool (SSD). Do not run Tools, New Permissions on it: Postgres needs its own file owner." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/wyvern-money/postgres</Config>
+  <Config Name="POSTGRES_PASSWORD" Target="POSTGRES_PASSWORD" Default="" Mode="" Description="Letters and digits only (it goes inside DATABASE_URL). Generate: openssl rand -hex 24. Use the same value in the wyvern-money container's DATABASE_URL. Changing it after the first start has no effect." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="POSTGRES_USER" Target="POSTGRES_USER" Default="wyvern" Mode="" Description="Database user (must match DATABASE_URL)." Type="Variable" Display="always" Required="true" Mask="false">wyvern</Config>
+  <Config Name="POSTGRES_DB" Target="POSTGRES_DB" Default="wyvern_money" Mode="" Description="Database name (must match DATABASE_URL)." Type="Variable" Display="always" Required="true" Mask="false">wyvern_money</Config>
+  <Config Name="POSTGRES_INITDB_ARGS" Target="POSTGRES_INITDB_ARGS" Default="--encoding=UTF8" Mode="" Description="Used only when the database folder is first created." Type="Variable" Display="advanced" Required="false" Mask="false">--encoding=UTF8</Config>
+</Container>

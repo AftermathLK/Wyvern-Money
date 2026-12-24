@@ -1,0 +1,3 @@
+ALTER TABLE "transaction_aliases" ADD COLUMN "import_batch_id" uuid;--> statement-breakpoint
+ALTER TABLE "transaction_aliases" ADD CONSTRAINT "transaction_aliases_import_batch_id_import_batches_id_fk" FOREIGN KEY ("import_batch_id") REFERENCES "public"."import_batches"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "transaction_aliases_import_batch_idx" ON "transaction_aliases" USING btree ("import_batch_id");

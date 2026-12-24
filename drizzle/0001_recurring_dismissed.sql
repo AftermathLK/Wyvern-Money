@@ -1,0 +1,2 @@
+ALTER TABLE "recurring_series" ADD COLUMN "dismissed_at" timestamp with time zone;--> statement-breakpoint
+CREATE INDEX "recurring_series_merchant_idx" ON "recurring_series" USING btree ("household_id","merchant_key");

@@ -1,0 +1,1 @@
+ALTER TABLE "accounts" ADD COLUMN "count_in_cash_flow" boolean;

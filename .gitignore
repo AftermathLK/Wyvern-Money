@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next.js / build
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# env (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# logs / os
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# local postgres data (dev helpers)
+.pgdata/
+
+# scheduled backups written outside Docker (BACKUP_DIR default)
+/backups/
+# receipts written outside Docker (RECEIPTS_DIR default)
+/receipt-files/
+# in-browser OCR files, copied from node_modules by scripts/copy-ocr.mjs
+/public/ocr-assets/
+# the licences of what the app is built with, collected by scripts/notices.mjs
+/public/third-party-notices.txt
+
+# local working files (scratch scripts, share bundles, editor settings)
+/.scratch/
+/share/
+.claude/settings.local.json

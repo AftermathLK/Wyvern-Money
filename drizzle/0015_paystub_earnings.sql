@@ -1,0 +1,1 @@
+ALTER TABLE "paystubs" ADD COLUMN "earnings" jsonb;

@@ -1,0 +1,1 @@
+ALTER TABLE "transaction_aliases" ADD COLUMN "reported" jsonb;

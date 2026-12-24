@@ -1,0 +1,1 @@
+ALTER TABLE "transactions" ADD COLUMN "was_pending" boolean DEFAULT false NOT NULL;
