@@ -16,6 +16,7 @@ For anyone who wants to read the code, change it, or decide whether to trust it.
 ```mermaid
 flowchart LR
   people["Browsers and phones<br>of the household"] --> app
+  out["Bank connections, quotes,<br>alert mailbox, push, AI"] <-.->|"only what<br>you set up"| app
   subgraph server["Your server"]
     app["The app<br>pages, changes, scheduled jobs<br>(one Node.js process)"]
     db[("PostgreSQL 16")]
@@ -23,11 +24,10 @@ flowchart LR
     app <--> db
     app --> files
   end
-  app -.->|"only what you set up"| out["Bank connections, quotes,<br>alert mailbox, push, AI"]
 ```
 
 Two containers, and nothing else to run. The app is [Next.js 16](https://nextjs.org/) in TypeScript; it reads and writes the database with
-[Drizzle](https://orm.drizzle.team/). What goes to the services on the right is listed in the
+[Drizzle](https://orm.drizzle.team/). What goes to the services outside is listed in the
 [Privacy model](wiki/privacy-model.md#what-leaves-the-server).
 
 ## What happens when…
@@ -74,7 +74,8 @@ Good places to start reading:
 
 ## Rules that hold everywhere
 
-- **Money is whole cents.** Never a floating-point number, so nothing is lost to rounding when things are added up or split.
+- **Money is whole cents.** Balances, transactions and their totals are never floating-point numbers, so nothing is lost to rounding when they are added up or
+  split. (Projections of the future, such as retirement, are estimates.)
 - **One place decides who sees what.** Every read of an account goes through the same rule. Being the household's owner or an admin never opens another
   person's personal accounts. The one deliberate exception is the household backup: it holds everything, and opens only with its passphrase
   ([Privacy model](wiki/privacy-model.md)).
