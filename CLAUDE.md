@@ -1501,7 +1501,7 @@ src/lib/books/         check.ts: the books check (read-only; scripts/books-check
                        ghcr.io/aftermathlk/wyvern-money (`<version>`, `<major.minor>`, `latest`), a signed record of its code, the release with docker-compose.yml
                        and env.example, then an install from those alone. Run by hand it publishes nothing (a rehearsal)
 CHANGELOG.md           what's new in each version; its part becomes the release's notes (.github/release-notes.sh)
-docs/                  wiki/ (installing, using and running the app; how it is protected) + deployment-checklist.md + images/ (pictures and a tour of the
+docs/                  architecture.md (the short version of this file for people: keep it true when a folder, a rule or a check changes) + wiki/ (installing, using and running the app; how it is protected) + deployment-checklist.md + images/ (pictures and a tour of the
                        demo household, never of real data; no metadata)
 LICENSE, SECURITY.md, CONTRIBUTING.md   AGPL-3.0; reporting a security problem; bug reports and changes
 README.md              what it is, how to run and develop it, where the docs are

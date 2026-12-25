@@ -18,7 +18,8 @@ How Wyvern Money protects what's in it, what it doesn't protect, and what is up 
 - **Bank passwords never reach it.** You type them at Plaid, SimpleFIN or SnapTrade, which give the app a key to read with.
 - Each person's accounts are **private until shared**, also from the owner and admins.
 - Saved keys are encrypted, backups are encrypted, and passwords can't be read back by anyone.
-- It has been checked many times, by its tests and by several rounds of review, but **never by a professional security firm**. Treat it
+- It has been checked many times, by its tests and by AI tools in several rounds of review, but **never by a professional security firm**. An AI also
+  [wrote the code](../architecture.md#built-with-ai). Treat it
   accordingly: keep it at home.
 
 ## Your part

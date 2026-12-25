@@ -5,7 +5,7 @@ view of the family's money next to private accounts for each person. This wiki i
 
 - **Household members** who use the app: setup, everyday tasks, and tips.
 - **Whoever maintains it**: how it works and where things live. Each page ends with an
-  *Under the hood* section for them.
+  *Under the hood* section for them, and [How it's built](../architecture.md) has the overview.
 
 Every page uses the names the app shows (page titles, button labels). Examples and pictures use made-up names and
 numbers: they show the demo household.

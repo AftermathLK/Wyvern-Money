@@ -21,6 +21,9 @@ It runs on your own machine as two containers (the app and PostgreSQL), works in
 > **A personal project, shared as it is.** It is used every day by one household, but bugs may exist. Check figures that matter
 > against your bank, keep backups, and don't take anything it shows as financial or tax advice. Taxes, retirement
 > plans and most bank feeds follow the United States.
+>
+> **Built with AI.** Claude, Anthropic's AI, wrote the code, directed by one person who decides what it does. Over 1,200 tests run on every change, and
+> AI tools have reviewed it in several rounds, but no professional security firm has. [How it's built and checked](docs/architecture.md).
 
 ## See it
 
@@ -160,7 +163,7 @@ An empty variable counts as unset, so a blank field in an Unraid template falls 
 | [deploy/unraid/README.md](deploy/unraid/README.md) | Installing on Unraid |
 | [docs/deployment-checklist.md](docs/deployment-checklist.md) | Going live, updating, rolling back, routine checks |
 | [CHANGELOG.md](CHANGELOG.md) | What's new in each version |
-| [How it's built](#how-its-built) | The architecture in short, below |
+| [docs/architecture.md](docs/architecture.md) | How it's built and checked: one picture, where things are, the rules, the choices and what they cost |
 | [CLAUDE.md](CLAUDE.md) | The full engineering notes, for people changing the code and for AI coding tools |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting bugs and sending changes |
 | [docs/wiki/security.md](docs/wiki/security.md) | How it protects what's in it, what it doesn't, and your part |
@@ -202,18 +205,7 @@ and `npm run dev` needs a restart.
   through it.
 - **Providers** are isolated adapters under `src/lib/providers/`; the rest of the app reads normalized tables only.
 
-## Project layout
-
-```
-src/app/          pages (App Router) and the few API routes (health, backups, exports, receipts, push)
-src/components/   UI by feature; shadcn/ui primitives in components/ui
-src/lib/          actions (mutations), data (reads), finance (pure math), providers, auth, backup, notify, ...
-drizzle/          SQL migrations
-scripts/          migrate, seed, bundling them for the image, icon generation
-docker/           container entrypoint (migrate, optional demo seed, start)
-deploy/unraid/    Unraid templates, compose file and guide
-docs/             wiki and the deployment checklist
-```
+[How it's built](docs/architecture.md) has the picture, a map of the folders, how everything is checked, and what was written by AI.
 
 ## License
 

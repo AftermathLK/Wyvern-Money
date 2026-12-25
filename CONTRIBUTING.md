@@ -16,7 +16,7 @@ see [SECURITY.md](SECURITY.md).
 ## Sending a change
 
 1. Set it up as in the README's [Develop](README.md#develop) section.
-2. Read [CLAUDE.md](CLAUDE.md): the rules on money (whole cents, never floats), privacy between members, and section 8's
+2. Read [How it's built](docs/architecture.md) for the overview, then [CLAUDE.md](CLAUDE.md): the rules on money (whole cents, never floats), privacy between members, and section 8's
    checklist for new features.
 3. Add a test beside the logic you change. Test data is always made up.
 4. `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` pass, and the pages you touched open without console errors.
