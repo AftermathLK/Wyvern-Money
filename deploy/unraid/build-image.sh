@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build (or rebuild) the Wyvern Money image on Unraid, from the project folder this script lives in.
+# Build (or rebuild) the Wyvern Money image on Unraid, from the project folder this script lives in, instead of downloading it.
 # For an update, get the new code first: git -C /mnt/user/appdata/wyvern-money/source pull
 #   sh /mnt/user/appdata/wyvern-money/source/deploy/unraid/build-image.sh
-# Optional first argument: image tag (default wyvern-money:latest, the tag the Docker-tab template uses).
+# Optional first argument: image tag (default wyvern-money:latest). The container's Repository field must say the same.
 set -eu
 
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -27,5 +27,5 @@ fi
 
 echo
 echo "Built $TAG."
-echo "Docker tab: if the wyvern-money container already exists, click its icon, choose Edit, then Apply,"
+echo "Docker tab: click the wyvern-money container's icon, choose Edit, check that Repository says $TAG, then Apply,"
 echo "so it is recreated from the new image. Then remove the old untagged image with: docker image prune -f"

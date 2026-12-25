@@ -1,15 +1,16 @@
 # Wyvern Money on Unraid
 
-Two containers: `wyvern-money` (the app, port 3000) and `wyvern-money-db` (PostgreSQL 16). The app image is
-built on the server from this repository's code, so there is no registry.
+Two containers: `wyvern-money` (the app, port 3000) and `wyvern-money-db` (PostgreSQL 16). The app's image is downloaded
+ready-made from GitHub (`ghcr.io/aftermathlk/wyvern-money`). You can also [build it on the server](#building-the-image-yourself) from this
+repository's code.
 
 There are two ways to run them. Pick one:
 
 | | **A. Built-in Docker tab** (no plugin) | **B. Compose Manager Plus** plugin |
 | --- | --- | --- |
-| Files | `templates/my-wyvern-money-db.xml`, `templates/my-wyvern-money.xml`, `build-image.sh` | `docker-compose.yml`, `.env.example` |
-| Setup | network + build in the terminal, then two **Add Container** forms | paste two files, click **Pull/Build & Up** |
-| Updating | `git pull`, `build-image.sh`, then **Edit → Apply** on `wyvern-money` | `git pull`, then **Update Stack** |
+| Files | `templates/my-wyvern-money-db.xml`, `templates/my-wyvern-money.xml` | `docker-compose.yml`, `.env.example` |
+| Setup | two commands in the terminal, then two **Add Container** forms | paste two files, click **Pull/Build & Up** |
+| Updating | **Check for Updates**, then **apply update** on `wyvern-money` | **Update Stack** |
 | Start order | Docker-tab autostart order + the app retries the DB for ~1 minute | `depends_on` waits for a healthy DB |
 
 Unraid's built-in Docker manager can't read a `docker-compose.yml`. It works from per-container templates,
@@ -18,19 +19,7 @@ stack expressed as two templates.
 
 ## Before either route
 
-**Put the code on the server.** In the Unraid terminal (`>_` in the header):
-
-```sh
-SRC=/mnt/user/appdata/wyvern-money/source
-git clone https://github.com/AftermathLK/Wyvern-Money.git "$SRC"
-```
-
-No `git` on your server? Download the repository as a ZIP on another computer, and copy the unpacked files over SMB to
-`\\<unraid>\appdata\wyvern-money\source`. An update is then the same again.
-
-Below, `SRC` means that folder. Set it once per terminal session (the first line above).
-
-**Generate the two secrets:**
+**Generate the two secrets**, in the Unraid terminal (`>_` in the header):
 
 ```sh
 openssl rand -base64 32   # APP_ENCRYPTION_KEY  -> also save it in your password manager
@@ -52,16 +41,15 @@ put the same port in `APP_URL`.
 Without this, Unraid deletes the network created below whenever Docker restarts, and both containers fail
 to start.
 
-### A2. Create the network, build the image, install the templates
+### A2. Create the network, install the templates
 
 ```sh
 docker network create wyvern-money
-sh "$SRC/deploy/unraid/build-image.sh"
-cp -n "$SRC"/deploy/unraid/templates/my-*.xml /boot/config/plugins/dockerMan/templates-user/
+get=https://raw.githubusercontent.com/AftermathLK/Wyvern-Money/main/deploy/unraid/templates
+wget -nc -P /boot/config/plugins/dockerMan/templates-user $get/my-wyvern-money-db.xml $get/my-wyvern-money.xml
 ```
 
-- The build takes a few minutes the first time. It ends with `Built wyvern-money:latest.`
-- `cp -n` never overwrites: once you click Apply, Unraid saves your filled-in values in those files.
+`wget -nc` never overwrites: once you click Apply, Unraid saves your filled-in values in those files.
 
 ### A3. Create the database container
 
@@ -88,7 +76,7 @@ cp -n "$SRC"/deploy/unraid/templates/my-*.xml /boot/config/plugins/dockerMan/tem
   own icon; Unraid downloads it once the container answers and keeps a copy named `wyvern-money-icon.png`.
   When the icon changes, delete that copy so Unraid fetches it again:
   `find /var/lib/docker/unraid/images /usr/local/emhttp/state/plugins/dynamix.docker.manager/images /boot/config/plugins/dockerMan/images -name wyvern-money-icon.png -delete 2>/dev/null`.
-- Click **Apply**. Unraid notes that it can't pull `wyvern-money:latest` from a registry, then uses the local image.
+- Click **Apply**. Unraid downloads the image and starts the app.
 
 ### A5. Autostart
 
@@ -98,27 +86,38 @@ first.
 The app also retries the database for about a minute on start, and `--restart=on-failure:10` restarts it if
 the database was still slow.
 
-### A6. Updating after code changes
+### A6. Updating
 
-Get the new code and build it on the server:
+What's new, and whether it changes the database: the [releases page](https://github.com/AftermathLK/Wyvern-Money/releases).
+
+1. Take a database dump first ([how](#other-safeguards)).
+2. On the Docker tab, click **Check for Updates**, then **apply update** beside `wyvern-money`. The app brings its database up to date when it starts.
+
+To stay on one version, or to go back to it, click the `wyvern-money` icon → **Edit** and write its number in **Repository** instead of `latest`, such as
+`ghcr.io/aftermathlk/wyvern-money:0.1.0`, then **Apply**. If you use a plugin that updates containers by itself, leave this one out of it: an update without
+a dump has no easy way back.
+
+The [deployment checklist](../../docs/deployment-checklist.md) has the whole routine: what to do before, what to check afterwards, and how to roll back.
+
+### Building the image yourself
+
+From the same code, on the server. It needs about 2.5 GB of free memory for a few minutes.
 
 ```sh
-git -C "$SRC" pull
+SRC=/mnt/user/appdata/wyvern-money/source
+git clone https://github.com/AftermathLK/Wyvern-Money.git "$SRC"
 sh "$SRC/deploy/unraid/build-image.sh"
 ```
 
-To go to an older version, name its commit or tag before building: `git -C "$SRC" checkout <commit>`
-(`git -C "$SRC" checkout main` comes back). Did you change the code yourself, on another computer? `sh deploy/tree-hash.sh`
-prints the same fingerprint in two places when they hold the same code.
+It ends with `Built wyvern-money:latest.` In the `wyvern-money` container's form, set **Repository** to `wyvern-money:latest`, then **Apply**. Unraid notes that it
+can't pull that name from a registry, and uses the image on the server. **Check for Updates** says "not available" for it, as expected.
 
-Then on the Docker tab, click the `wyvern-money` icon → **Edit** → **Apply**. That recreates the container
-from the new image, and migrations run on start. Afterwards `docker image prune -f` frees the old image.
-That command removes *all* untagged images, which is usually what you want on Unraid.
-
-The template's **Check for updates** shows "not available": the image isn't on Docker Hub, which is expected.
-
-The [deployment checklist](../../docs/deployment-checklist.md) has the whole routine: a database dump first,
-what to check afterwards, and how to roll back.
+- **No `git` on your server?** Download the repository as a ZIP on another computer, and copy the unpacked files over SMB to
+  `\\<unraid>\appdata\wyvern-money\source`. An update is then the same again.
+- **Updating:** `git -C "$SRC" pull`, the build script again, then **Edit → Apply**, which makes the container anew from the new image. Afterwards
+  `docker image prune -f` frees the old one. It removes *all* untagged images, which is usually what you want on Unraid.
+- **An older version:** name it before building, `git -C "$SRC" checkout v0.1.0` (`git -C "$SRC" checkout main` comes back).
+- **Did you change the code yourself, on another computer?** `sh deploy/tree-hash.sh` prints the same fingerprint in two places when they hold the same code.
 
 ---
 
@@ -130,14 +129,16 @@ what to check afterwards, and how to roll back.
 3. **Edit Stack**:
    - compose file: paste [`docker-compose.yml`](docker-compose.yml);
    - **Env** tab: paste [`.env.example`](.env.example);
-   - fill in `WYVERN_SRC` (the `SRC` path, in quotes), `APP_URL`, `APP_ENCRYPTION_KEY`, `POSTGRES_PASSWORD`;
+   - fill in `APP_URL`, `APP_ENCRYPTION_KEY`, `POSTGRES_PASSWORD`;
    - save.
-4. Click **Pull/Build & Up**. The first build takes a few minutes.
+4. Click **Pull/Build & Up**.
 5. Turn on the stack's **autostart**.
-6. Updates: enable **Build on update** once in the stack's settings, then click **Update Stack** after each
-   change. It runs `docker compose build --pull` and recreates the app container.
+6. Updates: take a database dump first ([how](#other-safeguards)), then click **Update Stack**. To stay on one version, or to go back to it, write its number
+   in the stack's `.env`, such as `WYVERN_VERSION=0.1.0`.
 
-Before each update, get the new code first (`git -C "$SRC" pull`): **Update Stack** builds what is in `SRC`.
+To build the image on the server instead: get the code as in [Building the image yourself](#building-the-image-yourself), take the `#` away from the two
+`build` lines in the compose file, set `WYVERN_SRC` in `.env` to the folder with the code (in quotes), and enable **Build on update** once in the stack's
+settings. **Update Stack** then builds what is in that folder, so get the new code first (`git -C "$SRC" pull`).
 
 Secrets live in the stack's `.env` on the flash drive, never in the repository.
 
@@ -266,7 +267,7 @@ update.
 | Symptom | Fix |
 | --- | --- |
 | `BuildKit is enabled but the buildx component is missing or broken` | Use `build-image.sh`, which falls back to the classic builder. Or run `DOCKER_BUILDKIT=0 docker build -t wyvern-money:latest "$SRC"`. |
-| Add Container: `pull access denied for wyvern-money` and no container | The image isn't built yet, or it has a different tag. Run `build-image.sh`, check `docker images wyvern-money`, then Apply again. |
+| Add Container: `denied` or `manifest unknown`, and no container | **Repository** isn't `ghcr.io/aftermathlk/wyvern-money:latest`, or names a version that doesn't exist (write it without the `v`). If you build the image yourself: it isn't built yet, or has another tag. Run `build-image.sh`, check `docker images wyvern-money`, then Apply again. |
 | App log: `getaddrinfo ENOTFOUND wyvern-money-db` | The containers aren't on the same network, or the DB isn't running. Both need Network Type `wyvern-money`. |
 | Containers won't start after a reboot: `network wyvern-money not found` | Step A1 was skipped. Set "Preserve user defined networks", then run `docker network create wyvern-money` again. |
 | `password authentication failed` | `DATABASE_URL` doesn't contain the DB password. Postgres also keeps the password from its **first** start: changing `POSTGRES_PASSWORD` later has no effect. |

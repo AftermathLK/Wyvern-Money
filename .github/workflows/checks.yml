@@ -1,17 +1,20 @@
-# What every change has to pass. "Install" follows docs/wiki/installing.md on a clean machine, step by step: change both together.
+# What every change has to pass, and every new version (release.yml calls this file). "Install" follows "Building it yourself", updating and
+# going back in docs/wiki/installing.md on a clean machine, step by step: change both together.
 # Only GitHub's own actions are used, each pinned to one commit. Nothing here needs a secret, and all data is made up.
 name: Checks
 
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
+  group: checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -82,7 +85,7 @@ jobs:
           npm run ledger:check
 
   install:
-    name: Install with Docker Compose, as the guide says
+    name: Build and install with Docker Compose, as the guide says
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 25

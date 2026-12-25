@@ -5,6 +5,7 @@ From nothing to a running Wyvern Money, then the things worth doing once: a secu
 - [What you need](#what-you-need)
 - [Pick a way](#pick-a-way)
 - [Docker Compose, step by step](#docker-compose-step-by-step)
+- [Building it yourself](#building-it-yourself)
 - [The first start](#the-first-start)
 - [A secure address (HTTPS)](#a-secure-address-https)
 - [Linking your banks](#linking-your-banks)
@@ -20,8 +21,8 @@ From nothing to a running Wyvern Money, then the things worth doing once: a secu
   backup and sends alerts by itself, so it should be running at night too.
 - **A 64-bit system**, Intel, AMD or ARM (a Raspberry Pi needs the 64-bit version of its system).
 - **Docker** with Compose 2.24 or newer (`docker compose version` prints it), or **Unraid**.
-- **Memory and disk**: running takes about half a gigabyte of memory. Building the app, once now and once for each update, takes
-  about 2.5 GB for a few minutes. Plan 5 GB of disk for the images and the build, plus your receipts and backups.
+- **Memory and disk**: about half a gigabyte of memory, and 2 GB of disk for the images, plus your receipts and backups. (Building the app yourself
+  takes about 2.5 GB of memory for a few minutes, and 5 GB of disk.)
 - **A password manager** for the few secrets below. They matter more here than usual: a lost encryption key or backup passphrase can't be replaced by anyone.
 
 You don't need a domain name, a cloud account or an open port on your router.
@@ -34,19 +35,22 @@ You don't need a domain name, a cloud account or an open port on your router.
 | Linux, or a NAS with Docker Compose | [Docker Compose](#docker-compose-step-by-step), below |
 | Windows or a Mac | The same, with Docker Desktop. Good for a look around; for every day the computer has to stay on. On Windows, type every command below in **Git Bash** (it comes with [Git](https://git-scm.com/)), not in PowerShell, which reads some of them differently and would skip the safety copy before an update |
 
-> Wyvern Money is run every day on Unraid. The Compose steps below (installing, updating, going back) are tried from scratch on a clean Linux
-> machine with every change to the code. If one isn't right on yours, please [say so](../../CONTRIBUTING.md).
+> Wyvern Money is run every day on Unraid. The Compose steps below are tried on a clean Linux machine: building, updating and going back with every
+> change to the code, the ready-made image with every new version. If one isn't right on yours, please [say so](../../CONTRIBUTING.md).
 
-There's no ready-made image to download: the image is built on your machine from the code you can read.
+**The image** is made by GitHub from the public code for each [version](../../CHANGELOG.md), for Intel, AMD and ARM, and holds nothing of anyone's. GitHub also
+keeps a signed record of the code each one was made from ([checking it](#checking-where-an-image-came-from)). Would you rather not download it? You can
+[build it yourself](#building-it-yourself) from the same code.
 
 ## Docker Compose, step by step
 
-**1. Get the code:**
+**1. Get the two files** Docker needs, in a folder of their own:
 
 ```sh
-git clone https://github.com/AftermathLK/Wyvern-Money.git wyvern-money
-cd wyvern-money
-cp .env.example .env
+mkdir wyvern-money && cd wyvern-money
+get=https://github.com/AftermathLK/Wyvern-Money/releases/latest/download
+curl -fLO $get/docker-compose.yml
+curl -fL -o .env $get/env.example
 chmod 600 .env
 ```
 
@@ -75,10 +79,11 @@ docker run --rm node:22-alpine node -p "require('crypto').randomBytes(24).toStri
 
 Is port 3000 taken? Set `APP_PORT=3030`, say, and use the same port in `APP_URL`.
 
-**4. Build and start.** The first time takes several minutes.
+**4. Download and start:**
 
 ```sh
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
 **5. Check it.**
@@ -87,6 +92,36 @@ docker compose up -d --build
 docker compose ps                                  # both "healthy" after a minute
 curl -s http://127.0.0.1:3000/api/health           # {"status":"ok","db":"ok",…}; use your APP_PORT here
 ```
+
+### Building it yourself
+
+The same steps, with the code instead of the two files. This is step 1:
+
+```sh
+git clone https://github.com/AftermathLK/Wyvern-Money.git wyvern-money
+cd wyvern-money
+cp .env.example .env
+chmod 600 .env
+```
+
+And this is step 4, which takes several minutes the first time:
+
+```sh
+docker compose up -d --build
+```
+
+The code you get this way is the newest there is, which can be ahead of the newest version. `git checkout v0.1.0` before building gives exactly that version.
+From then on, use `--build` for every update, and leave `docker compose pull` out: it would put the ready-made image in place of yours.
+
+### Checking where an image came from
+
+With [GitHub's command line tool](https://cli.github.com/), on any computer:
+
+```sh
+gh attestation verify oci://ghcr.io/aftermathlk/wyvern-money:latest --repo AftermathLK/Wyvern-Money
+```
+
+It ends with an error unless that image was made by this repository's own release steps ([release.yml](../../.github/workflows/release.yml)).
 
 ## The first start
 
@@ -193,14 +228,19 @@ Details and restoring: [Backups and restore](backups.md).
 
 ## Updating
 
-Take a copy of the database, get the new code, and build it again:
+Each version, with what's new in it, is on the [releases page](https://github.com/AftermathLK/Wyvern-Money/releases). GitHub can write you when there is one:
+**Watch → Custom → Releases** at the top of the project's page. The app itself never asks.
+
+Note the version you have (**Settings → System** shows it), take a copy of the database, then get the new one:
 
 ```sh
-git rev-parse --short HEAD        # note it: the way back
 (umask 077; docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > ../wyvern-before-update.dump)
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
+
+If you [build it yourself](#building-it-yourself), the last two lines are `git pull` and `docker compose up -d --build` instead, and the version to note is what
+`git rev-parse --short HEAD` prints.
 
 The app changes its database by itself when it starts, before it answers anyone. Then check that it's healthy, and let it check its own
 books (this only reads, and prints counts, never amounts):
@@ -210,17 +250,21 @@ docker compose ps
 docker compose exec app node dist/scripts/books-check.mjs
 ```
 
-The copy of the database isn't encrypted (it lies beside the code folder, not in it). Keep it private, and delete it once the new version has proved itself.
+The copy of the database isn't encrypted (it lies beside the folder you're in, not in it). Keep it private, and delete it once the new version has proved itself.
 `docker image prune` then removes the old image.
 
 ### Going back to the version before
 
+In `.env`, write that version's number, such as `WYVERN_VERSION=0.1.0`. Then:
+
 ```sh
-git checkout <the commit you noted>
-docker compose up -d --build
+docker compose up -d
 ```
 
-If the update had changed the database (a new file in `drizzle/`), put the copy back as well. What was entered since then is lost:
+It stays on that version until you write `latest` again. (Built it yourself? `git checkout <what you noted>`, then `docker compose up -d --build`;
+`git checkout main` returns to the newest code later.)
+
+If the update had changed the database (its [notes](../../CHANGELOG.md) say so), put the copy back as well. What was entered since then is lost:
 
 ```sh
 docker compose stop app
@@ -229,8 +273,7 @@ docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB
 docker compose up -d
 ```
 
-`git checkout main` returns to the newest version later. The [deployment checklist](../deployment-checklist.md) is the long form of all this,
-written for Unraid.
+The [deployment checklist](../deployment-checklist.md) is the long form of all this, written for Unraid.
 
 ## Moving to another machine
 
@@ -251,7 +294,8 @@ Passkeys work only on the address they were made on: add new ones if the address
 | `Set APP_ENCRYPTION_KEY in .env` or `Set POSTGRES_PASSWORD in .env` | That line in `.env` is still empty. |
 | `password authentication failed` in the app's log | The database password in `.env` was changed after the first start. Put the first one back. (On a new installation without data, `docker compose down -v` starts over.) |
 | `APP_ENCRYPTION_KEY must be 32 random bytes` in the app's log | The key in `.env` is cut short or made up. Make one as in step 2. |
-| The build stops with `Killed` or exit code 137 | The machine ran out of memory. Close other things, add swap, or build on a bigger machine. |
+| `denied` or `manifest unknown` while downloading | The number in `WYVERN_VERSION` isn't one of the [releases](https://github.com/AftermathLK/Wyvern-Money/releases) (write it without the `v`). |
+| Building it stops with `Killed` or exit code 137 | The machine ran out of memory. Close other things, add swap, or use the ready-made image. |
 | Signing in leads back to the sign-in page | `COOKIE_SECURE` must be `auto` or `false` on an `http://` address. |
 | The page opens on the server but not from another computer | Check `APP_PORT`, the firewall, and that `APP_URL` has the server's address, not `localhost`. |
 | "The receipts folder isn't mapped…" | The `/receipts` line under `volumes:` in `docker-compose.yml` is missing. |
@@ -273,6 +317,7 @@ docker compose down -v      # also deletes the database, the backups and the rec
 ## Under the hood
 
 - `docker-compose.yml`: two services, their health checks, and the volumes `wyvern_pgdata`, `wyvern_backups` and `wyvern_receipts`.
+- `.github/workflows/release.yml`: how each version's image is made, and tried before and after it is published.
 - `Dockerfile`: `npm ci` from the lock file, `next build`, then a small image that runs as an ordinary user (uid 1001).
 - `docker/entrypoint.sh`: migrations, the demo if asked for, then the server.
 - Every setting: [`.env.example`](../../.env.example), and the table in [Running on Unraid](running-on-unraid.md#environment-variables).

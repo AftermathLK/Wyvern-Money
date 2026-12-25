@@ -1,15 +1,15 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>wyvern-money</Name>
-  <Repository>wyvern-money:latest</Repository>
-  <Registry/>
+  <Repository>ghcr.io/aftermathlk/wyvern-money:latest</Repository>
+  <Registry>https://github.com/AftermathLK/Wyvern-Money/pkgs/container/wyvern-money</Registry>
   <Network>wyvern-money</Network>
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support/>
-  <Project/>
-  <Overview>Wyvern Money: self-hosted personal and family finance. The image is built on this server from the project's code (deploy/unraid/build-image.sh); it is not on Docker Hub, so "Check for updates" shows "not available". To update: get the new code, run the build script again, then Edit this container and click Apply. Database migrations run automatically on start.</Overview>
+  <Support>https://github.com/AftermathLK/Wyvern-Money/issues</Support>
+  <Project>https://github.com/AftermathLK/Wyvern-Money</Project>
+  <Overview>Wyvern Money: self-hosted personal and family finance. To update: take a database dump, then use "Check for Updates" on the Docker tab. The database is brought up to date by itself on start. To stay on one version, write its number instead of latest in Repository, such as ghcr.io/aftermathlk/wyvern-money:0.1.0. To build the image on this server instead, see deploy/unraid/README.md in the project.</Overview>
   <Category>Productivity: Tools:</Category>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>
   <TemplateURL/>
@@ -20,7 +20,7 @@
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Requires>Build the image first: sh "/path/to/Wyvern Money/deploy/unraid/build-image.sh". Then start wyvern-money-db on the same wyvern-money network.</Requires>
+  <Requires>The wyvern-money-db container, started first on the same wyvern-money network.</Requires>
   <Config Name="Web UI port" Target="3000" Default="3000" Mode="tcp" Description="Host port. If you change it, change APP_URL to match." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
   <Config Name="Backups" Target="/backups" Default="/mnt/user/backups/wyvern-money" Mode="rw" Description="Nightly household backups (turn them on in Settings, Data &amp; backup). Create the folder first and let the app (uid 1001) write to it: mkdir -p /mnt/user/backups/wyvern-money &amp;&amp; chown 1001:100 /mnt/user/backups/wyvern-money" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/backups/wyvern-money</Config>
   <Config Name="Receipts" Target="/receipts" Default="/mnt/user/appdata/wyvern-money/receipts" Mode="rw" Description="Photos and PDFs attached to transactions. Receipts can't be attached until this is mapped. Create the folder first and let the app (uid 1001) write to it: mkdir -p /mnt/user/appdata/wyvern-money/receipts &amp;&amp; chown 1001:100 /mnt/user/appdata/wyvern-money/receipts" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/appdata/wyvern-money/receipts</Config>

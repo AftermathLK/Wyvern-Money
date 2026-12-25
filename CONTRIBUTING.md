@@ -9,7 +9,7 @@ see [SECURITY.md](SECURITY.md).
 ## A bug report that helps
 
 - What you did, what you expected, and what happened instead.
-- The version (commit), and how you run it (Docker Compose, Unraid, from source).
+- The version (**Settings → System** shows it; the commit, if you built it yourself), and how you run it (Docker Compose, Unraid, from source).
 - Whether the demo household shows it too.
 - A lead worth adding: the output of `npm run books:check` and `npm run ledger:check` (they print counts, never amounts).
 

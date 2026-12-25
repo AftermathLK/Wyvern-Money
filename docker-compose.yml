@@ -1,6 +1,8 @@
 # Wyvern Money — 2-container stack (app + PostgreSQL 16). No Redis, no brokers.
 #   cp .env.example .env   # then set APP_ENCRYPTION_KEY and POSTGRES_PASSWORD
-#   docker compose up -d --build
+#   docker compose pull    # the ready-made image
+#   docker compose up -d
+# Or build it yourself, from the code in this folder:  docker compose up -d --build
 name: wyvern-money
 
 services:
@@ -26,9 +28,10 @@ services:
     #   - "127.0.0.1:5432:5432"
 
   app:
+    # WYVERN_VERSION in .env: `latest` (or empty) is the newest release; a number, such as 0.1.0, stays on that one.
+    image: ghcr.io/aftermathlk/wyvern-money:${WYVERN_VERSION:-latest}
     build:
       context: .
-    image: wyvern-money:latest
     restart: unless-stopped
     depends_on:
       db:

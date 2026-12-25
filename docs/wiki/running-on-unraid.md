@@ -10,25 +10,23 @@ Two containers on a custom Docker network:
 | Container | Image | Purpose |
 | --- | --- | --- |
 | `wyvern-money-db` | PostgreSQL 16 | The database. Data sits in an appdata folder. |
-| `wyvern-money` | built on the server from the repository's code | The app (Next.js). Port 3000 inside; you publish a host port. |
+| `wyvern-money` | `ghcr.io/aftermathlk/wyvern-money`, ready-made | The app (Next.js). Port 3000 inside; you publish a host port. |
 
-There's no registry: the image is built on the server, from its own copy of the code, by
-`deploy/unraid/build-image.sh`. It falls back to the classic builder if BuildKit's buildx is missing.
+The image is made by GitHub from the repository's code for each version. It can also be built on the server, from its own copy of the code, by
+`deploy/unraid/build-image.sh`, which falls back to the classic builder if BuildKit's buildx is missing.
 
 There are two routes: the built-in **Docker tab** with templates (Route A), or the **Compose Manager Plus** plugin
 (Route B). Both are described in the deploy guide.
 
 ## Deploy and update
 
-1. In a terminal on the server, get the new code: `git -C /mnt/user/appdata/wyvern-money/source pull`.
-2. Build it: `sh /mnt/user/appdata/wyvern-money/source/deploy/unraid/build-image.sh`.
-3. On the Docker tab, open `wyvern-money` → **Edit** → **Apply**. This recreates the container from the new image.
-   Migrations run on start, before the app serves requests.
-4. Optional, once the new version has proved itself: `docker image prune -f` removes the old image (and with it
-   the quick way back).
+1. Take a database dump from the database container (`pg_dump -Fc`) and keep it in the appdata folder. A household backup from
+   **Settings → Data & backup** is the other safety net.
+2. On the Docker tab, click **Check for Updates**, then **apply update** beside `wyvern-money`. Migrations run on start, before the app serves requests.
+3. To go back, write the version before in the container's **Repository** field instead of `latest`, such as `ghcr.io/aftermathlk/wyvern-money:0.1.0`.
 
-Before a risky update, take a database dump from the database container (`pg_dump -Fc`) and keep it in the
-appdata folder. A household backup from **Settings → Data & backup** is the other safety net.
+If you build the image on the server: `git -C /mnt/user/appdata/wyvern-money/source pull`, then
+`sh /mnt/user/appdata/wyvern-money/source/deploy/unraid/build-image.sh`, then `wyvern-money` → **Edit** → **Apply**.
 
 The [deployment checklist](../deployment-checklist.md) is the full routine: going live, every update, rolling
 back, and routine checks.

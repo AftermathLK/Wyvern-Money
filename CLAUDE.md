@@ -30,9 +30,9 @@ change them); the short prefix `dm` (cookies, `dm.actor`, the `dm_transaction_*`
 | Seed multi-user Demo Mode household | `npm run db:seed` (`-- --reset` wipes all data first; `-- --if-empty` no-ops when users exist) |
 | Drizzle Studio | `npm run db:studio` |
 | Regenerate app icons (PWA, tab, Apple, badge) | `node scripts/make-icons.mjs` |
-| Docker | `docker compose up -d --build` |
+| Docker | `docker compose up -d --build` (from this code); `docker compose pull && docker compose up -d` (the ready-made image) |
 | Docker: seed demo data | `docker compose exec app node dist/scripts/seed.mjs` |
-| Unraid deploy (production target) | see `deploy/unraid/README.md`: built-in Docker-tab templates + `build-image.sh`, or Compose Manager Plus |
+| Unraid deploy (production target) | see `deploy/unraid/README.md`: built-in Docker-tab templates or Compose Manager Plus, with the ready-made image or one built by `build-image.sh` |
 | Every update / rollback | `docs/deployment-checklist.md` (fingerprint, dump, build, Apply, checks, rollback, restore drill) |
 | Same code in two places? | `sh deploy/tree-hash.sh` prints the same fingerprint in both (Git Bash on Windows) |
 | Books check (read-only: splits, transfers, pages vs plain SQL, net worth, investment growth, plan history) | `npm run books:check`; Docker: `docker exec wyvern-money node dist/scripts/books-check.mjs` (exit 1 = a check failed) |
@@ -1490,13 +1490,17 @@ scripts/               migrate.ts, seed.ts, books-check.ts, check-ledger-integri
                        build; generated, so out of git, the Docker context and tree-hash.sh)
 docker/entrypoint.sh   migrate -> optional SEED_DEMO_ON_EMPTY seed -> node server.js
 deploy/unraid/         Unraid: Docker-tab templates (templates/*.xml) + build-image.sh, or compose + env
-                       template for Compose Manager Plus (appdata bind mount, WYVERN_SRC build context); guide
+                       template for Compose Manager Plus (appdata bind mount; WYVERN_SRC only to build there); guide
 deploy/tree-hash.sh    fingerprint of the files the image is built from (names + contents; GNU tools)
 src/lib/books/         check.ts: the books check (read-only; scripts/books-check.ts prints it); ledger-integrity.ts:
                        plain-SQL ledger rules per household (read-only; scripts/check-ledger-integrity.ts prints it)
 .github/workflows/checks.yml   what GitHub runs on every push and pull request: types, lint, unit tests, build, the three database suites, the
                        demo's books, and docs/wiki/installing.md followed step by step with Docker Compose (GitHub's own actions only, pinned
                        by commit, no secrets, read-only; skipped on any other server)
+.github/workflows/release.yml  a version: on a tag `v<version>`, every check, an image per architecture (amd64, arm64) started and tried before it is pushed to
+                       ghcr.io/aftermathlk/wyvern-money (`<version>`, `<major.minor>`, `latest`), a signed record of its code, the release with docker-compose.yml
+                       and env.example, then an install from those alone. Run by hand it publishes nothing (a rehearsal)
+CHANGELOG.md           what's new in each version; its part becomes the release's notes (.github/release-notes.sh)
 docs/                  wiki/ (installing, using and running the app; how it is protected) + deployment-checklist.md + images/ (pictures and a tour of the
                        demo household, never of real data; no metadata)
 LICENSE, SECURITY.md, CONTRIBUTING.md   AGPL-3.0; reporting a security problem; bug reports and changes
@@ -1556,7 +1560,11 @@ Check every new feature against this list before calling it done (details in §2
   never real statements or account data.
 - Keep the stack to two containers (`app`, `db`). Background work = `node-cron` in-process.
 - A step changed in `docs/wiki/installing.md` (installing, updating, going back) changes in the `install` job of `.github/workflows/checks.yml` too: the job
-  is what tries the Compose route.
+  is what tries the Compose route (the ready-made image: `release.yml`).
+- **A new version:** `npm version <x.y.z> --no-git-tag-version` (package.json and its lock file; Settings → System shows it), its part in `CHANGELOG.md`
+  (say **changes the database** when a migration came, since going back then needs the copy from before), and only then the tag `v<x.y.z>` on a `main` whose
+  checks are green. A published version is never replaced: a mistake gets the next number. The compose files, `.env.example`, both Unraid files and the
+  template name the image; nothing in it may need a file from the code folder, since most people have only the two release files.
 - The Dockerfile must build with the classic builder too (Unraid often lacks buildx): no
   `RUN --mount`, no `# syntax=` directive. Keep `deploy/unraid/docker-compose.yml` and
   `deploy/unraid/templates/*.xml` in step with the root `docker-compose.yml` when services, env vars or

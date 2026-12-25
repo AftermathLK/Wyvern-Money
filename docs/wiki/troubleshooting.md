@@ -54,7 +54,7 @@ pass or fail for each rule the numbers depend on, with counts but no amounts:
 
 ```sh
 docker exec wyvern-money node dist/scripts/books-check.mjs         # Unraid
-docker compose exec app node dist/scripts/books-check.mjs         # Docker Compose, in the code folder
+docker compose exec app node dist/scripts/books-check.mjs         # Docker Compose, in the folder with docker-compose.yml
 ```
 
 It checks that split parts add up to their charge, linked transfers cancel out, Overview, Reports and Budget agree with
@@ -76,7 +76,7 @@ Nobody can look a password up, and no one in the household can change somebody e
 
 ```sh
 docker exec -it wyvern-money node dist/scripts/reset-password.mjs     # Unraid
-docker compose exec app node dist/scripts/reset-password.mjs          # Docker Compose, in the code folder
+docker compose exec app node dist/scripts/reset-password.mjs          # Docker Compose, in the folder with docker-compose.yml
 ```
 
 On Unraid you can also click the app's icon on the **Docker** tab, choose **Console**, and type `node dist/scripts/reset-password.mjs`.

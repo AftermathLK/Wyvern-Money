@@ -6,7 +6,7 @@ For whoever runs the server. The commands are for Unraid with the built-in Docke
 In the Unraid terminal, set these once per session:
 
 ```sh
-SRC=/mnt/user/appdata/wyvern-money/source   # the code
+SRC=/mnt/user/appdata/wyvern-money/source   # the code, only if you build the image yourself
 PORT=3000                                   # the app's host port, if changed
 DB=wyvern_money DBUSER=wyvern               # the database's name and user, if changed
 ```
@@ -46,13 +46,13 @@ DB=wyvern_money DBUSER=wyvern               # the database's name and user, if c
 
 - [ ] Did you change the code yourself? `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` pass, it was
   clicked through with no console errors, and it is committed where the server gets its code.
-- [ ] Note what this update needs beyond code:
-  - a new migration in `drizzle/` (then the dump below matters most);
+- [ ] Read what's new ([CHANGELOG.md](../CHANGELOG.md)), and note what this update needs beyond the image:
+  - a change to the database (a new migration in `drizzle/`): then the dump below matters most;
   - a new container path, variable or host folder (the template must change too: see Deploy, step 4).
 
 ### Deploy
 
-1. Note the image that runs now, for a rollback:
+1. Note what runs now, for a rollback: the version (**Settings → System** shows it), and the image:
 
    ```sh
    OLD=$(docker inspect -f '{{.Image}}' wyvern-money); echo "$OLD" | cut -c8-19
@@ -71,7 +71,7 @@ DB=wyvern_money DBUSER=wyvern               # the database's name and user, if c
    synced folder or a repository. Unraid's shell creates files readable and writable by everyone (umask 000), hence the
    `umask 077` and `chmod 700`: the file should list as `-rw-------`.
 
-3. Get the new code and build the image:
+3. Only if you build the image yourself: get the new code and build it.
 
    ```sh
    git -C "$SRC" pull
@@ -85,10 +85,10 @@ DB=wyvern_money DBUSER=wyvern               # the database's name and user, if c
    and add the entry on the container's **Edit** page (**Add another Path, Port, Variable, Label or Device**).
    Templates in `deploy/unraid/templates/` show the intended entries.
 
-5. Docker tab → `wyvern-money` → **Edit** → **Apply**. Migrations run on start, before the app answers.
+5. Docker tab → **Check for Updates**, then **apply update** beside `wyvern-money`. With an image you built: `wyvern-money` → **Edit** → **Apply**.
+   Migrations run on start, before the app answers.
 
-Route B: steps 1, 2 and 4 are the same (the image tag is `wyvern-money:local`, and folders come from the stack's
-`.env`); steps 3 and 5 are **Update Stack**.
+Route B: steps 1 to 4 are the same (folders come from the stack's `.env`); step 5 is **Update Stack**.
 
 ### After
 
@@ -98,11 +98,11 @@ Route B: steps 1, 2 and 4 are the same (the image tag is `wyvern-money:local`, a
   docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' wyvern-money
   ```
 
-- [ ] Every migration applied: this count equals the number of `drizzle/*.sql` files.
+- [ ] Every migration applied: the two numbers are the same.
 
   ```sh
   docker exec wyvern-money-db psql -U "$DBUSER" -d "$DB" -tAc 'select count(*) from drizzle.__drizzle_migrations'
-  ls "$SRC"/drizzle/*.sql | wc -l
+  docker exec wyvern-money sh -c 'ls drizzle/*.sql | wc -l'
   ```
 
 - [ ] No errors since the start, and the health check answers:
@@ -124,7 +124,7 @@ Route B: steps 1, 2 and 4 are the same (the image tag is `wyvern-money:local`, a
   no errors. An installed phone app may show the old version until it's reopened.
 - [ ] Written down somewhere: the version, the dump file, the old image, what was checked.
 - [ ] Some days later, once the new version has proved itself: `docker image prune -f` frees the old image.
-  After that, rollback step 1 below is no longer possible.
+  After that, an image you built yourself can't be rolled back to without building it again.
 
 ## 3. Rolling back
 
@@ -132,15 +132,18 @@ Use this when the new version won't start, the health check fails, or something 
 wait for a fix.
 
 **Code only.** Use this when the update had no migration, or its migration only added tables, or columns with a
-default, which the old code ignores:
+default, which the old code ignores.
 
-```sh
-docker tag "$OLD" wyvern-money:latest     # OLD from Deploy step 1; `docker images -a` lists untagged images
-```
+- **The ready-made image:** `wyvern-money` → **Edit**, write the version before in **Repository** instead of `latest`, such as
+  `ghcr.io/aftermathlk/wyvern-money:0.1.0`, then **Apply**. Route B: `WYVERN_VERSION=0.1.0` in the stack's `.env`, then **Update Stack**. It stays on that
+  version until you write `latest` again.
+- **An image you built:** give the old one its name back, then **Edit → Apply**. This works only while it exists (before `docker image prune`).
 
-Then **Edit → Apply**. This works only while the old image exists (before `docker image prune`). Route B: tag
-`wyvern-money:local` instead and bring the stack up without building (**Update Stack** would build the new code
-again).
+  ```sh
+  docker tag "$OLD" wyvern-money:latest     # OLD from Deploy step 1; `docker images -a` lists untagged images
+  ```
+
+  Route B builds the image from the code, so there: the older code in `SRC` (`git -C "$SRC" checkout <version>`), then **Update Stack**.
 
 **Code and data.** Use this when a migration changed existing data, or the data itself was damaged. Everything recorded
 after the dump is lost: syncs fetch the bank side again, but edits made in the app since the dump must be
@@ -151,10 +154,9 @@ docker stop wyvern-money
 docker exec wyvern-money-db dropdb -U "$DBUSER" "$DB"
 docker exec wyvern-money-db createdb -U "$DBUSER" -O "$DBUSER" "$DB"
 docker exec -i wyvern-money-db pg_restore -U "$DBUSER" -d "$DB" --no-owner < "$D"
-docker tag "$OLD" wyvern-money:latest
 ```
 
-Then **Edit → Apply**. Receipt files added after the dump stay in the folder unused and are removed by the hourly
+Then go back to the image of before, as under **Code only**. Receipt files added after the dump stay in the folder unused and are removed by the hourly
 housekeeping job 30 days later; receipts deleted after the dump come back as rows whose file is missing.
 
 Rehearse the restore itself with the [restore drill](#restore-drill). Dropping and recreating the real database is the one

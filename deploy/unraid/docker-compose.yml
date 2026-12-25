@@ -2,8 +2,8 @@
 # Same two containers as the root docker-compose.yml, adapted for Unraid:
 #   * PostgreSQL data is a bind mount under appdata. A named volume would live inside docker.img /
 #     the Docker directory and be lost if that is ever deleted and recreated.
-#   * The app image is built from the repository's code on this server
-#     (WYVERN_SRC). Secrets live only in this stack's .env (on the flash drive), never in the repository.
+#   * The app's image is downloaded ready-made; building it on this server from the code is a choice (see `build` below).
+#   * Secrets live only in this stack's .env (on the flash drive), never in the repository.
 #   * Unraid Docker-tab WebUI link.
 # Paste this file into the stack's compose editor and deploy/unraid/.env.example into its Env tab.
 name: wyvern-money
@@ -30,9 +30,11 @@ services:
     # Not published to the host on purpose.
 
   app:
-    build:
-      context: ${WYVERN_SRC:?Set WYVERN_SRC to the folder with the code on this server}
-    image: wyvern-money:local
+    # WYVERN_VERSION in the stack's .env: `latest` (or empty) is the newest release; a number, such as 0.1.0, stays on that one.
+    image: ghcr.io/aftermathlk/wyvern-money:${WYVERN_VERSION:-latest}
+    # To build it on this server instead, remove the # from the next two lines and set WYVERN_SRC in .env to the folder with the code.
+    # build:
+    #   context: ${WYVERN_SRC}
     container_name: wyvern-money
     restart: unless-stopped
     depends_on:

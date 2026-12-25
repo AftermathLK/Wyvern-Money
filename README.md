@@ -108,13 +108,16 @@ isn't encrypted: [Security](docs/wiki/security.md).
 
 ```sh
 # On Windows, type these in Git Bash (it comes with Git), not PowerShell.
-git clone https://github.com/AftermathLK/Wyvern-Money.git wyvern-money && cd wyvern-money
-cp .env.example .env
+mkdir wyvern-money && cd wyvern-money
+get=https://github.com/AftermathLK/Wyvern-Money/releases/latest/download
+curl -fLO $get/docker-compose.yml
+curl -fL -o .env $get/env.example
 openssl rand -base64 32   # for APP_ENCRYPTION_KEY; save it in your password manager too
 openssl rand -hex 24      # for POSTGRES_PASSWORD
 # Now open .env: put both in, and set APP_URL to the address you will open,
 # such as http://192.168.1.10:3000
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
 Open `APP_URL` and create the household. **Do this before anyone else can reach the address:** whoever opens it first becomes the owner.
@@ -126,8 +129,10 @@ To look around with the demo household first, set `SEED_DEMO_ON_EMPTY=true` befo
 | **[Unraid](deploy/unraid/README.md)** | The built-in Docker tab (templates, no plugin), or Compose Manager Plus |
 | **[Deployment checklist](docs/deployment-checklist.md)** | Going live, every update, rolling back, routine checks |
 
-There is no ready-made image: it is built on your machine from this code. Keep the app off the public internet and reach it through a VPN
-(WireGuard, Tailscale); installing it on a phone, push notifications and passkeys need HTTPS.
+The image is made by GitHub from this code for each [version](CHANGELOG.md), for Intel, AMD and ARM. You can also
+[build it yourself](docs/wiki/installing.md#building-it-yourself).
+
+Keep the app off the public internet and reach it through a VPN (WireGuard, Tailscale); installing it on a phone, push notifications and passkeys need HTTPS.
 
 ## Configuration
 
@@ -154,6 +159,7 @@ An empty variable counts as unset, so a blank field in an Unraid template falls 
 | [docs/wiki/installing.md](docs/wiki/installing.md) | Installing with Docker Compose, HTTPS, updating, moving |
 | [deploy/unraid/README.md](deploy/unraid/README.md) | Installing on Unraid |
 | [docs/deployment-checklist.md](docs/deployment-checklist.md) | Going live, updating, rolling back, routine checks |
+| [CHANGELOG.md](CHANGELOG.md) | What's new in each version |
 | [How it's built](#how-its-built) | The architecture in short, below |
 | [CLAUDE.md](CLAUDE.md) | The full engineering notes, for people changing the code and for AI coding tools |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting bugs and sending changes |
