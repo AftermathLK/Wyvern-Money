@@ -216,3 +216,8 @@ calculations to check for yourself, not financial, tax or legal advice.
 
 The bank, brokerage, grading and card services it can talk to belong to their owners and aren't connected with this project.
 Each needs your own account and follows its own terms. The libraries it uses keep their own licenses.
+
+## Support
+
+Wyvern Money is free. If it's useful to your household, you can [buy me a coffee on Ko-fi](https://ko-fi.com/aftermathlk). ☕ Bug reports and ideas are
+just as welcome in the [issues](https://github.com/AftermathLK/Wyvern-Money/issues).
